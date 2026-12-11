@@ -21,7 +21,7 @@ export default function Layout({ company }) {
   const contact = company?.contact || {
     address: 'Alok Nagar, Varanasi, Uttar Pradesh',
     phone: '+91 9161301111',
-    email: 'samruninfra@gmail.com'
+    email: 'contact@sumruninfratech.com'
   };
 
   return (

@@ -96,7 +96,7 @@ export const fallbackCompany = {
     state: 'Uttar Pradesh',
     country: 'India',
     phone: '+91 9161301111',
-    email: 'samruninfra@gmail.com',
+    email: 'contact@sumruninfratech.com',
     workingHours: 'Monday – Saturday, 9:00 AM – 6:30 PM IST'
   }
 };
@@ -360,3 +360,4 @@ export const fallbackGallery = [
     imageUrl: '/images/kolhapur-staff-quarter.jpg'
   }
 ];
+

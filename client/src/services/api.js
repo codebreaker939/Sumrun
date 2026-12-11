@@ -126,7 +126,7 @@ export const api = {
       if (err.isStaticFallback || err.status >= 500 || !err.status) {
         return {
           message:
-            'Inquiry received! For immediate response while the backend database is being linked, you may also call +91 9161301111 or email samruninfra@gmail.com.',
+            'Inquiry received! For immediate response while the backend database is being linked, you may also call +91 9161301111 or email contact@sumruninfratech.com.',
           referenceId: `WEB-${Date.now().toString().slice(-6)}`
         };
       }

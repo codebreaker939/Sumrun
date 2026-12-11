@@ -23,7 +23,7 @@ export default function ContactPage({ company }) {
   const contact = company?.contact || {
     address: 'Alok Nagar, Varanasi, Uttar Pradesh',
     phone: '+91 9161301111',
-    email: 'samruninfra@gmail.com',
+    email: 'contact@sumruninfratech.com',
     workingHours: 'Monday – Saturday, 9:00 AM – 6:30 PM IST'
   };
 
