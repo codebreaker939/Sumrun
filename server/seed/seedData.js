@@ -41,7 +41,7 @@ export const companyProfileSeed = {
       name: 'Rajat Singh',
       designation: 'Managing Director',
       boardLabel: 'Board of Directors',
-      photoUrl: '',
+      photoUrl: '/images/rajat-singh.png',
       highlights: [
         'Over 6+ years of experience in infrastructure and construction management',
         'Previously served as Projects Head within Isha Power Projects Pvt. Ltd., overseeing multi-site execution',

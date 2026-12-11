@@ -1733,12 +1733,12 @@ a.utility-item:hover {
 }
 
 .leader-photo {
-  width: 98px;
-  height: 98px;
-  border-radius: var(--radius-md);
+  width: 132px;
+  height: 132px;
+  border-radius: 50%;
   object-fit: cover;
-  border: 2px solid rgba(242, 177, 56, 0.55);
   margin-bottom: 1.35rem;
+  box-shadow: 0 10px 24px -6px rgba(0, 0, 0, 0.35);
 }
 
 .leader-board-tag {

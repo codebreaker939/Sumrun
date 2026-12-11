@@ -6,4 +6,5 @@ server/.env
 .DS_Store
 *.log
 .mongodb-data/
+gemini_generated_video_*.mp4
 
