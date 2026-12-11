@@ -5,8 +5,14 @@ import Project from '../models/Project.js';
 import Client from '../models/Client.js';
 import GalleryItem from '../models/GalleryItem.js';
 import Inquiry from '../models/Inquiry.js';
+import { createRateLimiter } from '../middleware/rateLimit.js';
 
 const router = express.Router();
+const inquiryLimiter = createRateLimiter({
+  windowMs: 15 * 60 * 1000,
+  max: 10,
+  message: 'Too many inquiries submitted from this address. Please try again later.'
+});
 
 // GET /api/health
 router.get('/health', (_req, res) => {
@@ -100,7 +106,7 @@ router.get('/gallery', async (req, res, next) => {
 });
 
 // POST /api/inquiries
-router.post('/inquiries', async (req, res, next) => {
+router.post('/inquiries', inquiryLimiter, async (req, res, next) => {
   try {
     const { fullName, organization, email, phone, serviceInterest, projectLocation, message } = req.body;
     if (!fullName || !email || !phone || !serviceInterest || !message) {

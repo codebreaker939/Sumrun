@@ -2,11 +2,17 @@ import express from 'express';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import AdminUser from '../models/AdminUser.js';
-import { requireAdmin } from '../middleware/auth.js';
+import { requireAdmin, getJwtSecret } from '../middleware/auth.js';
+import { createRateLimiter } from '../middleware/rateLimit.js';
 
 const router = express.Router();
+const loginLimiter = createRateLimiter({
+  windowMs: 15 * 60 * 1000,
+  max: 12,
+  message: 'Too many sign-in attempts. Please wait 15 minutes before trying again.'
+});
 
-router.post('/login', async (req, res, next) => {
+router.post('/login', loginLimiter, async (req, res, next) => {
   try {
     const { email, password } = req.body;
     if (!email || !password) {
@@ -22,7 +28,7 @@ router.post('/login', async (req, res, next) => {
     }
     const token = jwt.sign(
       { id: admin._id, email: admin.email, name: admin.name, role: admin.role },
-      process.env.JWT_SECRET || 'sumrun_infratech_jwt_secret_key_2026_change_in_prod',
+      getJwtSecret(),
       { expiresIn: '24h' }
     );
     res.json({
@@ -39,4 +45,3 @@ router.get('/me', requireAdmin, (req, res) => {
 });
 
 export default router;
-
