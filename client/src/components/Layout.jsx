@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link, NavLink, Outlet } from 'react-router-dom';
 import { MapPin, Phone, Mail, Menu, X, ArrowUpRight } from 'lucide-react';
 import BrandLogo from './BrandLogo.jsx';
+import ThemeSwitcher from './ThemeSwitcher.jsx';
 import { useScrolled } from './Motion.jsx';
 
 const NAV_ITEMS = [
@@ -43,10 +44,7 @@ export default function Layout({ company }) {
             </a>
           </div>
           <div className="utility-right">
-            <span className="utility-group-note">
-              <span className="utility-dot" aria-hidden="true" />
-              Under the umbrella of Isha Power Projects Pvt. Ltd.
-            </span>
+            <ThemeSwitcher />
           </div>
         </div>
       </div>
@@ -101,6 +99,9 @@ export default function Layout({ company }) {
                   {item.label}
                 </NavLink>
               ))}
+              <div style={{ marginTop: '0.85rem' }}>
+                <ThemeSwitcher />
+              </div>
               <Link
                 to="/contact"
                 className="btn btn-primary"

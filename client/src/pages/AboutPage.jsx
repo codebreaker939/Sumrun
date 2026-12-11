@@ -221,8 +221,8 @@ export default function AboutPage({ company }) {
             <h2 className="section-title" style={{ marginBottom: '1.5rem' }}>
               Key Strengths
             </h2>
-            {(company.keyStrengths || []).map((item) => (
-              <div key={item.number} className="strength-row">
+            {(company.keyStrengths || []).map((item, idx) => (
+              <div key={item.number} className={`strength-row strength-tone-${(idx % 5) + 1}`}>
                 <div className="strength-num">{item.number}</div>
                 <div>
                   <h3>{item.title}</h3>
@@ -250,8 +250,8 @@ export default function AboutPage({ company }) {
                 </div>
               </div>
               <div className="workforce-bars">
-                {(company.workforce?.breakdown || []).map((member) => {
-                  const pct = Math.max(8, Math.round((member.count / Math.max(workforceTotal, 1)) * 100));
+                {(company.workforce?.breakdown || []).map((member, idx) => {
+                  const pct = Math.max(10, Math.round((member.count / Math.max(workforceTotal, 1)) * 100));
                   return (
                     <div key={member.role} className="workforce-bar-row">
                       <div className="workforce-bar-meta">
@@ -261,7 +261,7 @@ export default function AboutPage({ company }) {
                         </span>
                       </div>
                       <div className="workforce-track">
-                        <div className="workforce-fill" style={{ width: `${pct}%` }} />
+                        <div className={`workforce-fill bar-tone-${(idx % 4) + 1}`} style={{ width: `${pct}%` }} />
                       </div>
                     </div>
                   );

@@ -126,7 +126,7 @@ export default function ClientelePage({ company }) {
             <div className="clientele-grid">
               {clients.map((client, idx) => (
                 <Reveal key={client._id} delay={idx * 75}>
-                  <article className="client-card" style={{ height: '100%' }}>
+                  <article className={`client-card client-tone-${(idx % 4) + 1}`} style={{ height: '100%' }}>
                     <div className="client-card-top">
                       <span className="client-cat">{client.category}</span>
                       <span className="client-region">{client.region}</span>

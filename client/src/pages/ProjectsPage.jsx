@@ -106,7 +106,7 @@ export default function ProjectsPage() {
             <div className="projects-grid">
               {projects.map((project, idx) => (
                 <Reveal key={project._id} delay={idx * 90}>
-                  <article className="project-card" style={{ height: '100%' }}>
+                  <article className={`project-card project-tone-${(idx % 2) + 1}`} style={{ height: '100%' }}>
                     <div className="project-card-media">
                       <img src={project.coverImage} alt={project.title} />
                       <span className="project-card-media-badge">

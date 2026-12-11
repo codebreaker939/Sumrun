@@ -1,6 +1,6 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Check, MapPin, Phone } from 'lucide-react';
+import { ArrowRight, Check, MapPin, Phone, Pause, Play, Film } from 'lucide-react';
 import { api } from '../services/api.js';
 import { Reveal, CountUp } from '../components/Motion.jsx';
 
@@ -9,6 +9,8 @@ export default function HomePage({ company }) {
   const [projects, setProjects] = useState([]);
   const [clients, setClients] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [videoPlaying, setVideoPlaying] = useState(true);
+  const videoRef = useRef(null);
 
   useEffect(() => {
     let active = true;
@@ -28,6 +30,18 @@ export default function HomePage({ company }) {
     };
   }, []);
 
+  const toggleVideo = () => {
+    const vid = videoRef.current;
+    if (!vid) return;
+    if (vid.paused) {
+      vid.play().catch(() => {});
+      setVideoPlaying(true);
+    } else {
+      vid.pause();
+      setVideoPlaying(false);
+    }
+  };
+
   const totalPackages = projects.reduce(
     (sum, p) => sum + (p.workPackagesCount || p.workPackages?.length || 0),
     0
@@ -37,15 +51,24 @@ export default function HomePage({ company }) {
 
   return (
     <>
-      {/* Full-width Architectural Hero with Subtle Depth Motion */}
+      {/* Full-width Architectural Video Hero */}
       <section className="hero">
-        <div
-          className="hero-bg-photo"
-          style={{ backgroundImage: "url('/images/hero-railway-infra.jpg')" }}
+        <video
+          ref={videoRef}
+          className="hero-bg-video"
+          autoPlay
+          muted
+          loop
+          playsInline
+          preload="auto"
+          poster="/images/hero-railway-infra.jpg"
           aria-hidden="true"
-        />
+        >
+          <source src="/videos/hero-infra.mp4" type="video/mp4" />
+        </video>
+
         <div className="hero-overlay">
-          <div className="container">
+          <div className="container hero-stage">
             <Reveal className="hero-content">
               <span className="hero-kicker">
                 <span className="utility-dot" aria-hidden="true" />
@@ -70,30 +93,46 @@ export default function HomePage({ company }) {
                 </Link>
               </div>
             </Reveal>
+
+            <div className="hero-video-pill">
+              <span className="hero-video-badge">
+                <Film size={13} />
+                <span>Site Execution Reel</span>
+              </span>
+              <button
+                type="button"
+                className="hero-video-toggle"
+                onClick={toggleVideo}
+                aria-label={videoPlaying ? 'Pause background video' : 'Play background video'}
+              >
+                {videoPlaying ? <Pause size={13} /> : <Play size={13} />}
+                <span>{videoPlaying ? 'Pause' : 'Play'}</span>
+              </button>
+            </div>
           </div>
 
           <div className="hero-metrics-bar">
             <div className="container hero-metrics-grid">
-              <div className="hero-metric">
+              <div className="hero-metric metric-tone-1">
                 <div className="hero-metric-value">
                   <CountUp target={company?.parentGroup?.yearsExperience ?? 10} />
                   <span className="hero-metric-accent">+</span>
                 </div>
                 <div className="hero-metric-label">Years of Group Experience</div>
               </div>
-              <div className="hero-metric">
+              <div className="hero-metric metric-tone-2">
                 <div className="hero-metric-value">
                   <CountUp target={workforceTotal} />
                 </div>
                 <div className="hero-metric-label">Dedicated Workforce Strength</div>
               </div>
-              <div className="hero-metric">
+              <div className="hero-metric metric-tone-3">
                 <div className="hero-metric-value">
                   <CountUp target={totalPackages || 12} />
                 </div>
                 <div className="hero-metric-label">Active Work Packages</div>
               </div>
-              <div className="hero-metric">
+              <div className="hero-metric metric-tone-4">
                 <div className="hero-metric-value">
                   <CountUp target={statesCount} />
                 </div>
@@ -154,7 +193,7 @@ export default function HomePage({ company }) {
         </div>
       </section>
 
-      {/* Core Services Grid */}
+      {/* Core Services Grid — Multi-Tone Vertical Identity */}
       <section className="section section-stone">
         <div className="container">
           <Reveal>
@@ -178,7 +217,7 @@ export default function HomePage({ company }) {
             <div className="services-grid">
               {services.map((service, index) => (
                 <Reveal key={service._id} delay={index * 70}>
-                  <article className="service-card" style={{ height: '100%' }}>
+                  <article className={`service-card accent-tone-${(index % 5) + 1}`} style={{ height: '100%' }}>
                     <div className="service-card-media">
                       <img src={service.imageUrl} alt={service.title} />
                       <span className="service-card-code">{service.code}</span>
@@ -201,7 +240,7 @@ export default function HomePage({ company }) {
       </section>
 
       {/* Featured Ongoing Projects */}
-      <section className="section">
+      <section className="section section-warm">
         <div className="container">
           <Reveal>
             <div className="section-head">
@@ -221,7 +260,7 @@ export default function HomePage({ company }) {
           <div className="projects-grid">
             {projects.slice(0, 2).map((project, index) => (
               <Reveal key={project._id} delay={index * 100}>
-                <article className="project-card" style={{ height: '100%' }}>
+                <article className={`project-card project-tone-${(index % 2) + 1}`} style={{ height: '100%' }}>
                   <div className="project-card-media">
                     <img src={project.coverImage} alt={project.title} />
                     <span className="project-card-media-badge">
@@ -282,8 +321,8 @@ export default function HomePage({ company }) {
               Key Execution Strengths
             </h2>
             <div>
-              {(company?.keyStrengths || []).map((strength) => (
-                <div key={strength.number} className="strength-row">
+              {(company?.keyStrengths || []).map((strength, idx) => (
+                <div key={strength.number} className={`strength-row strength-tone-${(idx % 5) + 1}`}>
                   <div className="strength-num">{strength.number}</div>
                   <div>
                     <h3>{strength.title}</h3>
@@ -303,7 +342,7 @@ export default function HomePage({ company }) {
               <div className="workforce-panel-head blueprint-surface">
                 <div>
                   <div className="workforce-total-label">Total Active Workforce</div>
-                  <div style={{ fontSize: '0.86rem', color: '#a8bdd5', marginTop: '0.2rem' }}>
+                  <div style={{ fontSize: '0.86rem', color: '#b4c9df', marginTop: '0.2rem' }}>
                     Dedicated technical supervision &amp; site trades
                   </div>
                 </div>
@@ -313,8 +352,8 @@ export default function HomePage({ company }) {
               </div>
 
               <div className="workforce-bars">
-                {(company?.workforce?.breakdown || []).map((row) => {
-                  const pct = Math.max(8, Math.round((row.count / Math.max(workforceTotal, 1)) * 100));
+                {(company?.workforce?.breakdown || []).map((row, idx) => {
+                  const pct = Math.max(10, Math.round((row.count / Math.max(workforceTotal, 1)) * 100));
                   return (
                     <div key={row.role} className="workforce-bar-row">
                       <div className="workforce-bar-meta">
@@ -324,7 +363,10 @@ export default function HomePage({ company }) {
                         </span>
                       </div>
                       <div className="workforce-track">
-                        <div className="workforce-fill" style={{ width: `${pct}%` }} />
+                        <div
+                          className={`workforce-fill bar-tone-${(idx % 4) + 1}`}
+                          style={{ width: `${pct}%` }}
+                        />
                       </div>
                     </div>
                   );
@@ -358,7 +400,7 @@ export default function HomePage({ company }) {
             <div style={{ display: 'flex', flexDirection: 'column', gap: '1.1rem' }}>
               {clients.slice(0, 3).map((client, idx) => (
                 <Reveal key={client._id} delay={idx * 80}>
-                  <div className="client-card" style={{ padding: '1.35rem 1.5rem' }}>
+                  <div className={`client-card client-tone-${(idx % 4) + 1}`} style={{ padding: '1.35rem 1.5rem' }}>
                     <div className="client-card-top">
                       <span className="client-cat">{client.category}</span>
                       <span className="client-region">{client.region}</span>
@@ -379,7 +421,7 @@ export default function HomePage({ company }) {
                   <h3 style={{ color: '#ffffff', fontSize: '1.55rem', marginBottom: '0.75rem' }}>
                     {company?.parentGroup?.name || 'Isha Power Projects Pvt. Ltd.'}
                   </h3>
-                  <p style={{ color: '#c0d0e2', fontSize: '0.93rem' }}>
+                  <p style={{ color: '#c4d6e8', fontSize: '0.93rem' }}>
                     {company?.parentGroup?.description}
                   </p>
                 </div>
@@ -388,7 +430,7 @@ export default function HomePage({ company }) {
                   <div className="group-stat-big">
                     <CountUp target={company?.parentGroup?.yearsExperience ?? 10} pad={0} suffix="+" />
                   </div>
-                  <div style={{ color: '#c0d0e2', fontSize: '0.88rem', marginTop: '0.3rem' }}>
+                  <div style={{ color: '#c4d6e8', fontSize: '0.88rem', marginTop: '0.3rem' }}>
                     Years of Group Experience in Railway &amp; Power Projects
                   </div>
                   <div className="group-verticals">
