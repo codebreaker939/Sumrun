@@ -360,16 +360,17 @@ function initTouchMotion() {
   });
 }
 
-/* Service rows: the preview photo follows the pointer vertically */
+/* Service rows: the preview photo drifts inside its frame with the pointer */
 function initServiceThumbs() {
   if (reduced || !window.matchMedia('(hover: hover)').matches) return;
   document.querySelectorAll('.srv').forEach((row) => {
-    const thumb = row.querySelector('.srv__thumb');
-    if (!thumb) return;
-    const yTo = gsap.quickTo(thumb, 'y', { duration: 0.6, ease: 'expo.out' });
+    const img = row.querySelector('.srv__thumb img');
+    if (!img) return;
     row.addEventListener('pointermove', (e) => {
+      if (compact.matches) return;
       const r = row.getBoundingClientRect();
-      yTo((e.clientY - r.top - r.height / 2) * 0.5);
+      const p = (e.clientY - r.top) / r.height - 0.5;
+      gsap.to(img, { yPercent: p * -12, duration: 0.6, ease: 'expo.out', overwrite: 'auto' });
     });
   });
 }

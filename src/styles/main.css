@@ -404,14 +404,22 @@ html:not(.has-loader) .loader { display: none; }
 .srv__title { grid-column: 3 / span 5; font-size: clamp(1.8rem, 3.4vw, 3.6rem); font-variation-settings: 'wdth' 115; font-weight: 540; letter-spacing: -0.035em; line-height: 1; transition: transform 0.6s var(--ease), color 0.4s; }
 .srv__body { grid-column: 8 / span 5; color: var(--muted); }
 .srv__body ul { margin-top: 1rem; display: flex; flex-wrap: wrap; gap: 0.45rem; }
-.srv__thumb {
-  position: absolute; right: 30%; top: 50%; width: clamp(180px, 16vw, 280px); aspect-ratio: 4 / 3; overflow: hidden;
-  pointer-events: none; opacity: 0; transform: translate(0, -50%) scale(0.9) rotate(-2deg); transition: opacity 0.4s, transform 0.6s var(--ease); z-index: 3;
+.srv__thumb { overflow: hidden; pointer-events: none; }
+/* Preview photo opens in the code column, so it never covers copy; the code becomes a label on it */
+@media (min-width: 901px) {
+  .srv__thumb {
+    position: absolute; grid-column: 1 / span 2; left: 0; right: 0; top: 0.8rem; bottom: 0.8rem;
+    clip-path: inset(0 0 100% 0); transition: clip-path 0.6s var(--ease);
+  }
+  .srv__thumb img { transform: scale(1.16); }
+  .srv__code { position: relative; z-index: 1; justify-self: start; align-self: start; margin-top: 0.3rem; padding: 0.3rem 0; transition: transform 0.6s var(--ease), padding 0.6s var(--ease), background-color 0.3s; }
+  .srv:is(:hover, :focus-visible) .srv__code { padding-inline: 0.55rem; background: var(--concrete); transform: translate(0.8rem, -0.4rem); }
+  .srv:focus-visible .srv__thumb { clip-path: inset(0); }
 }
 .srv__thumb img { width: 100%; height: 100%; object-fit: cover; }
 @media (hover: hover) {
   .srv:hover .srv__title { transform: translateX(1.2rem); color: var(--rebar); }
-  .srv:hover .srv__thumb { opacity: 1; transform: translate(0, -50%) scale(1) rotate(0); }
+  .srv:hover .srv__thumb { clip-path: inset(0); }
 }
 @media (max-width: 900px) {
   .srv__code { grid-column: 1 / -1; padding-top: 0; }
