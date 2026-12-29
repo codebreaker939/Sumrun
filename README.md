@@ -23,7 +23,7 @@ npm run preview    # serve dist/ at http://localhost:4173
 | Build | Vite, multi-page (clean URLs that match the old site: `/about/`, `/projects/kolhapur-site-works/` …) |
 | Smooth scroll | Lenis, driven from `gsap.ticker` |
 | Animation | GSAP 3 + ScrollTrigger + SplitText |
-| WebGL | Three.js (home hero only, lazy-loaded, with an image fallback) |
+| WebGL | Three.js (home hero only, lazy-loaded, with an image fallback). Truss bridge on wide screens, RCC frame and tower crane at 900px and below |
 | Type | Archivo (variable width) + JetBrains Mono, Google Fonts |
 
 Shared header and footer live in `partials/` and are inlined at build time by a small plugin in `vite.config.js` (`<!--#include header -->`).

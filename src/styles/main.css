@@ -124,7 +124,7 @@ address { font-style: normal; }
 }
 .eyebrow .tick { color: var(--rebar); }
 
-.split-line { overflow: hidden; padding-bottom: 0.08em; margin-bottom: -0.08em; }
+.split-line-inner-mask { padding-bottom: 0.16em; margin-bottom: -0.16em; } /* room for descenders */
 
 /* ---------- Layout ---------- */
 .wrap { width: 100%; max-width: var(--max); margin: 0 auto; padding-inline: var(--pad); }
@@ -498,7 +498,7 @@ html:not(.has-loader) .loader { display: none; }
 .wbar__role { font-size: var(--fs-lg); letter-spacing: -0.01em; }
 .wbar__count { font-variation-settings: 'wdth' 125; font-weight: 540; font-size: 1.6rem; letter-spacing: -0.04em; font-feature-settings: 'tnum' 1; }
 .wbar__track { position: relative; height: 14px; background: repeating-linear-gradient(90deg, var(--line) 0 1px, transparent 1px 10px); }
-.wbar__fill { position: absolute; inset: 0 auto 0 0; background: var(--ink); transform-origin: left; }
+.wbar__fill { position: absolute; inset: 0; background: var(--ink); transform-origin: left; }
 .wbar:nth-child(1) .wbar__fill { background: var(--rebar); }
 .workforce__quote { margin-top: 2rem; font-size: var(--fs-lg); max-width: 30ch; }
 @media (max-width: 900px) { .workforce__total, .workforce__bars { grid-column: 1 / -1; } }
@@ -773,3 +773,112 @@ html:not(.has-loader) .loader { display: none; }
 .map-link { display: inline-block; transition: color 0.3s; }
 .map-link__cta { display: block; margin-top: 0.45rem; color: var(--rebar-2); }
 .map-link:hover { color: var(--rebar-2); }
+
+/* ---------- v1.2 phone and tablet ---------- */
+.hero__stage { display: none; }
+.btn:active, .chip:active, .menu-btn:active { transform: scale(0.97); }
+.workforce__big { margin-block: 0.2em 0.12em; }
+
+@media (max-width: 900px) {
+  /* Hero: headline, model, actions in the first screen; copy and figures follow */
+  .hero { min-height: 0; padding-top: calc(var(--header-h) + 0.5rem); }
+  .hero__canvas, .hero__fallback { display: none; }
+  .hero::after { display: none; }
+  .hero__content { display: flex; flex-direction: column; }
+  .hero__foot { display: contents; }
+  .hero__kicker { margin-bottom: 1.2rem; }
+  .hero__stage {
+    display: block; position: relative; touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none;
+    margin-inline: calc(var(--pad) * -1);
+    height: clamp(270px, calc(100svh - 470px), 620px);
+  }
+  .hero__stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .hero__stage.is-fallback { background: url('/media/hero-railway-infra-800.webp') center / cover; }
+  .hero__stage.is-fallback .hero__hint { display: none; }
+  .hero__hint { position: absolute; right: var(--pad); bottom: 0.6rem; font-size: 0.64rem; color: var(--muted); transition: opacity 0.5s; pointer-events: none; }
+  .hero__stage.is-touched .hero__hint { opacity: 0; }
+  .hero__actions { order: 1; margin-top: 0.9rem; }
+  .hero__copy { order: 2; margin-top: 2.2rem; max-width: 46ch; }
+  .metrics { order: 3; margin-top: 2.2rem; }
+  .metric { padding-bottom: 1.1rem; }
+
+  /* Reel */
+  .reel { height: 165vh; }
+  .reel__caption { flex-direction: column; align-items: flex-start; gap: 1.2rem; bottom: calc(var(--pad) + 1rem); }
+
+  /* Services: photos open as you reach them */
+  .srv { gap: 0.9rem; }
+  .srv__thumb { display: block; position: relative; inset: auto; order: 1; grid-column: 1 / -1; width: 100%; aspect-ratio: 16 / 9; opacity: 1; transform: none; margin-top: 0.3rem; }
+  .srv:hover .srv__thumb { transform: none; }
+  .srv:hover .srv__title { transform: none; }
+  .srv__body { order: 2; }
+
+  /* Projects: swipe rail */
+  .rail--static .rail__track { scroll-padding-inline: var(--pad); scrollbar-width: none; overscroll-behavior-x: contain; }
+  .rail--static .rail__track::-webkit-scrollbar { display: none; }
+
+  .strength::before { transition-duration: 1.2s; }
+  .strength.is-active::before { transform: scaleX(1); }
+
+  /* Survey map labels at a readable size */
+  .survey__map .n-name { font-size: 30px; }
+  .survey__map .g-label { font-size: 17px; }
+  .survey__map .n-meta { display: none; }
+
+  /* Comfortable tap targets */
+  .link-arrow { padding-block: 0.8rem; }
+  .link-arrow::after { bottom: 0.45rem; }
+  .chip { min-height: 44px; padding-inline: 1rem; }
+  .reel__toggle { min-height: 44px; }
+  .menu-btn { height: 48px; }
+  .footer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .footer-col li + li { margin-top: 0; }
+  .footer-col li a { display: block; padding-block: 0.6rem; line-height: 1.35; }
+  .footer-col address > a { display: inline-block; padding-block: 0.4rem; }
+  .footer-bottom a { padding-block: 0.8rem; }
+}
+@media (max-width: 600px) {
+  .hero__title { font-size: clamp(2.5rem, 12.4vw, 4rem); }
+  .hero__actions, .cta-band__actions { display: grid; grid-template-columns: 1fr; width: 100%; }
+  .btn--large { --bh: 56px; }
+  .hero__actions .btn, .cta-band__actions .btn { width: 100%; justify-content: space-between; }
+}
+@media (max-width: 900px) and (orientation: landscape) and (max-height: 500px) {
+  .hero__stage { height: 300px; }
+}
+
+/* ---------- v1.2 inner pages ---------- */
+[data-theme='dark'] .chip { border-color: var(--line-light); }
+[data-theme='dark'] .chip:hover { border-color: var(--concrete); }
+[data-theme='dark'] .chip[aria-pressed='true'] { background: var(--concrete); color: var(--ink); border-color: var(--concrete); }
+.spec-sheet .dot { margin-right: 0.5rem; }
+@media (max-width: 900px) {
+  .grid-12 > * { grid-column: 1 / -1 !important; } /* overrides inline desktop spans */
+  .page-hero__crumb a, .page-hero__meta a { padding-block: 0.8rem; margin-block: -0.8rem; }
+  .info-list a { display: inline-block; padding-block: 0.6rem; margin-block: -0.4rem; }
+  .next-project { flex-direction: column; align-items: flex-start; gap: 1.2rem; }
+  .next-project > .mono { font-size: 0.8rem; color: var(--rebar); }
+}
+@media (max-width: 520px) { .pkg { min-height: 0; gap: 0.9rem; } }
+
+/* ---------- v1.3 India map ---------- */
+.survey h2 { text-wrap: balance; }
+.survey__map svg { max-height: 92svh; }
+.survey__map .state { fill: var(--concrete-2); stroke: rgba(18, 19, 17, 0.2); stroke-width: 0.7; stroke-linejoin: round; }
+.survey__map .state--active { fill: rgba(200, 72, 28, 0.2); stroke: rgba(200, 72, 28, 0.6); transition: fill 0.4s var(--ease); }
+.survey__map .state--active.is-lit { fill: rgba(200, 72, 28, 0.46); }
+.survey__map .outline { fill: none; stroke: var(--ink); stroke-width: 1.3; stroke-linejoin: round; }
+.survey__map .g-line { opacity: 0.6; }
+.survey__map .runner { fill: var(--rebar); }
+.survey__map .islets { fill: var(--ink); }
+.survey__map .n-label text { paint-order: stroke; stroke: var(--concrete); stroke-width: 4px; stroke-linejoin: round; }
+.survey__map .n-meta { font-size: 11px; }
+.survey__map .node-ring { fill: rgba(236, 232, 225, 0.55); }
+.survey__map .route, .survey__map .outline, .survey__map .n-label, .survey__map .runner, .survey__map .site { pointer-events: none; }
+.sites-list li { position: relative; }
+.sites-list li::after { content: ''; position: absolute; left: 0; bottom: -1px; width: 100%; height: 1px; background: var(--rebar); transform: scaleX(0); transform-origin: left; transition: transform 0.6s var(--ease); }
+.sites-list li.is-lit::after { transform: scaleX(1); }
+.survey__credit { margin-top: 0.8rem; text-align: right; font-size: 0.6rem; color: var(--muted); }
+.survey__credit a { text-decoration: underline; text-underline-offset: 2px; }
+/* The KM read-out needs an empty gutter; on narrower screens keep only the staff and its mark. */
+@media (max-width: 1840px) { .datum-rail__label { display: none; } }

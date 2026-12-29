@@ -46,16 +46,18 @@ export function initSplits(root = document) {
       el.style.visibility = 'visible';
       return;
     }
+    // Once a headline has landed, put the plain text back so it re-wraps at any width.
     const split = SplitText.create(el, { type: 'lines', mask: 'lines', linesClass: 'split-line-inner' });
     gsap.set(el, { visibility: 'visible' });
     const delay = parseFloat(el.dataset.delay || 0);
     const fromHero = el.closest('[data-immediate]');
     const tween = {
-      yPercent: 110,
+      yPercent: 125, // clears the mask's descender allowance
       duration: 1.15,
       ease: 'expo.out',
       stagger: 0.085,
       delay,
+      onComplete: () => split.revert(),
     };
     if (fromHero) {
       el._splitTween = gsap.from(split.lines, { ...tween, paused: true });
@@ -148,12 +150,13 @@ export function initMarquees(root = document) {
     const dir = wrap.dataset.marquee === 'right' ? 1 : -1;
     let x = 0;
     let boost = 0;
-    const half = () => track.scrollWidth / 2;
+    // measured on resize, not every frame
+    let h = track.scrollWidth / 2;
+    new ResizeObserver(() => (h = track.scrollWidth / 2)).observe(track);
     gsap.ticker.add((_, dt) => {
       const v = lenis ? Math.abs(lenis.velocity) : 0;
       boost += (Math.min(v, 60) * 0.06 - boost) * 0.1;
       x += dir * (0.045 + boost * 0.05) * dt;
-      const h = half();
       if (x <= -h) x += h;
       if (x > 0) x -= h;
       track.style.transform = `translate3d(${x}px,0,0)`;

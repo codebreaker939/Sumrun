@@ -57,7 +57,10 @@ function initMenu() {
     document.querySelector('[data-header]')?.classList.remove('is-hidden');
     menu.hidden = false;
     motion.lenis?.stop();
-    if (!reduced) gsap.from(menu.querySelectorAll('.menu__nav a'), { yPercent: 60, opacity: 0, stagger: 0.05, duration: 0.8, ease: 'expo.out' });
+    if (!reduced) {
+      gsap.fromTo(menu, { clipPath: 'inset(0% 0% 100% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.7, ease: 'expo.inOut', overwrite: true });
+      gsap.fromTo(menu.querySelectorAll('.menu__nav a'), { yPercent: 60, opacity: 0 }, { yPercent: 0, opacity: 1, stagger: 0.05, duration: 0.8, delay: 0.25, ease: 'expo.out', overwrite: true });
+    }
   });
   document.addEventListener('keydown', (e) => e.key === 'Escape' && btn.getAttribute('aria-expanded') === 'true' && close());
 }

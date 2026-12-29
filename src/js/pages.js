@@ -1,19 +1,33 @@
 import { gsap, ScrollTrigger, reduced } from './motion.js';
 import * as motion from './motion.js';
 
+// Same breakpoint as the stacked layout in main.css.
+const compact = window.matchMedia('(max-width: 900px)');
+
 export function initPageModules() {
   const api = {};
   const heroCanvas = document.querySelector('.hero__canvas');
   if (heroCanvas) {
-    // Three.js is loaded only on the page that needs it.
-    import('./truss.js').then(({ initTruss }) => {
-      const truss = initTruss(heroCanvas);
-      api._truss = truss;
-      if (api._introDone) truss?.build();
-    });
+    // Three.js is loaded only on the page that needs it. Wide screens get the bridge; phones and
+    // tablets get the upright building frame. Each is fetched the first time its layout is used.
+    const scenes = {};
+    let introDone = false;
+    const load = () => {
+      const key = compact.matches ? 'tower' : 'truss';
+      if (scenes[key]) return;
+      scenes[key] = (compact.matches
+        ? import('./tower.js').then((m) => m.initTower(document.querySelector('.hero__stage')))
+        : import('./truss.js').then((m) => m.initTruss(heroCanvas))
+      ).then((scene) => {
+        scenes[key].scene = scene;
+        if (introDone) scene?.build();
+      });
+    };
+    load();
+    compact.addEventListener('change', load);
     api.intro = () => {
-      api._introDone = true;
-      api._truss?.build();
+      introDone = true;
+      Object.values(scenes).forEach((p) => p.scene?.build());
     };
   }
   initReel();
@@ -24,6 +38,7 @@ export function initPageModules() {
   initLightbox();
   initForm();
   initServiceThumbs();
+  initTouchMotion();
   return api;
 }
 
@@ -35,7 +50,7 @@ function initReel() {
   const video = reel.querySelector('video');
   const toggle = reel.querySelector('[data-reel-toggle]');
   if (!reduced) {
-    gsap.fromTo(frame, { clipPath: 'inset(24% 32% 24% 32%)' }, { clipPath: 'inset(0% 0% 0% 0%)', ease: 'none', scrollTrigger: { trigger: reel, start: 'top top', end: '60% top', scrub: true } });
+    gsap.fromTo(frame, { clipPath: compact.matches ? 'inset(20% 12% 20% 12%)' : 'inset(24% 32% 24% 32%)' }, { clipPath: 'inset(0% 0% 0% 0%)', ease: 'none', scrollTrigger: { trigger: reel, start: 'top top', end: '60% top', scrub: true } });
     gsap.from(reel.querySelectorAll('.reel__caption > *, .reel__corner > *'), { opacity: 0, y: 20, stagger: 0.1, scrollTrigger: { trigger: reel, start: '35% top', end: '55% top', scrub: true } });
   } else {
     frame.style.clipPath = 'none';
@@ -97,28 +112,84 @@ function initRail() {
   });
   mm.add('(max-width: 900px), (prefers-reduced-motion: reduce)', () => {
     rail.classList.add('rail--static');
-    return () => rail.classList.remove('rail--static');
+    const onSwipe = () => {
+      const max = track.scrollWidth - track.clientWidth;
+      if (progress) progress.style.transform = `scaleX(${max > 0 ? track.scrollLeft / max : 0})`;
+    };
+    track.addEventListener('scroll', onSwipe, { passive: true });
+    onSwipe();
+    return () => {
+      rail.classList.remove('rail--static');
+      track.removeEventListener('scroll', onSwipe);
+    };
   });
 }
 
-/* Survey map: routes draw from HQ to each site. */
+/* India map: the coast and border draw in, active states fill, routes run from HQ to each site. */
 function initSurvey() {
-  const map = document.querySelector('.survey__map svg');
-  if (!map || reduced) return;
-  const routes = map.querySelectorAll('.route');
+  const section = document.querySelector('.survey');
+  const map = section?.querySelector('.survey__map svg');
+  if (!map) return;
+
+  // Site list and map highlight each other.
+  const linked = section.querySelectorAll('[data-site]');
+  const mark = (key) => linked.forEach((el) => el.classList.toggle('is-lit', el.dataset.site === key));
+  linked.forEach((el) => {
+    el.addEventListener('pointerenter', () => mark(el.dataset.site));
+    el.addEventListener('pointerleave', () => mark(null));
+  });
+  if (reduced) return;
+
+  const q = (s) => map.querySelectorAll(s);
+  const routes = [...q('.route')];
+  const outline = map.querySelector('.outline');
+  // pathLength normalises the outline, which is many separate pieces of coast and border
+  gsap.set(outline, { attr: { pathLength: 1 }, strokeDasharray: 1, strokeDashoffset: 1 });
   routes.forEach((r) => {
     const len = r.getTotalLength();
     r.style.strokeDasharray = `${len}`;
     r.style.strokeDashoffset = `${len}`;
   });
-  const tl = gsap.timeline({ scrollTrigger: { trigger: map, start: 'top 75%', once: true } });
-  tl.from(map.querySelectorAll('.g-line'), { opacity: 0, duration: 0.8, stagger: 0.015, ease: 'power1.out' })
-    .from(map.querySelectorAll('.node-ring'), { scale: 0, transformOrigin: 'center', transformBox: 'fill-box', duration: 0.9, stagger: 0.12, ease: 'expo.out' }, 0.3)
-    .to(routes, { strokeDashoffset: 0, duration: 1.6, ease: 'power2.inOut', stagger: 0.2 }, 0.6)
-    .add(() => routes.forEach((r) => (r.style.strokeDasharray = '6 6')))
-    .from(map.querySelectorAll('.n-label'), { opacity: 0, y: 8, duration: 0.8, stagger: 0.12, ease: 'expo.out' }, 1);
-  // marching dashes once drawn
-  gsap.to(routes, { strokeDashoffset: -120, duration: 6, ease: 'none', repeat: -1, delay: 3 });
+
+  const runners = [...q('.runner')];
+  const runs = routes.map((route, i) => {
+    const len = route.getTotalLength();
+    const s = { t: 0 };
+    return gsap.to(s, {
+      t: 1,
+      duration: 3.6,
+      ease: 'sine.inOut',
+      repeat: -1,
+      repeatDelay: 1.2,
+      delay: i * 1.4,
+      paused: true,
+      onUpdate: () => {
+        const p = route.getPointAtLength(s.t * len);
+        runners[i].setAttribute('cx', p.x);
+        runners[i].setAttribute('cy', p.y);
+        runners[i].style.opacity = Math.min(1, s.t * 8, (1 - s.t) * 8);
+      },
+    });
+  });
+  const march = gsap.fromTo(routes, { strokeDashoffset: 0 }, { strokeDashoffset: -120, duration: 6, ease: 'none', repeat: -1, paused: true, immediateRender: false });
+  let drawn = false;
+  let onScreen = false;
+  const live = () => [...runs, march].forEach((t) => t.paused(!(drawn && onScreen)));
+
+  gsap.timeline({ scrollTrigger: { trigger: map, start: 'top 70%', once: true } })
+    .from(q('.grid'), { opacity: 0, duration: 0.8, ease: 'power1.out' })
+    .to(outline, { strokeDashoffset: 0, duration: 2.2, ease: 'power2.inOut' }, 0.1)
+    .from(q('.state:not(.state--active)'), { opacity: 0, duration: 1.2, ease: 'power1.out' }, 0.7)
+    .from(q('.state--active'), { opacity: 0, duration: 0.9, stagger: 0.18, ease: 'power2.out' }, 1.2)
+    .from(q('.node, .node-ring'), { scale: 0, transformOrigin: 'center', transformBox: 'fill-box', duration: 0.9, stagger: 0.07, ease: 'expo.out' }, 1.4)
+    .to(routes, { strokeDashoffset: 0, duration: 1.3, ease: 'power2.inOut', stagger: 0.2 }, 1.6)
+    .from(q('.n-label'), { opacity: 0, y: 8, duration: 0.8, stagger: 0.12, ease: 'expo.out' }, 1.9)
+    .add(() => {
+      routes.forEach((r) => (r.style.strokeDasharray = '6 6'));
+      drawn = true;
+      live();
+    });
+  ScrollTrigger.create({ trigger: map, start: 'top bottom', end: 'bottom top', onToggle: (s) => { onScreen = s.isActive; live(); } });
 }
 
 /* Workforce load diagram */
@@ -270,6 +341,22 @@ function initForm() {
     const subject = `Project inquiry: ${d.service}${d.location ? ` (${d.location})` : ''}`;
     window.location.href = `mailto:contact@sumruninfratech.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
     status.hidden = false;
+  });
+}
+
+/* Touch layouts have no hover, so scroll position triggers the same accents. */
+function initTouchMotion() {
+  if (reduced) return;
+  const mm = gsap.matchMedia();
+  mm.add('(max-width: 900px)', () => {
+    document.querySelectorAll('.srv__thumb').forEach((thumb) => {
+      const img = thumb.querySelector('img');
+      gsap.fromTo(thumb, { clipPath: 'inset(0% 100% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.2, ease: 'expo.inOut', scrollTrigger: { trigger: thumb, start: 'top 88%', once: true } });
+      gsap.fromTo(img, { yPercent: -8, scale: 1.18 }, { yPercent: 8, scale: 1.18, ease: 'none', scrollTrigger: { trigger: thumb, start: 'top bottom', end: 'bottom top', scrub: true } });
+    });
+    document.querySelectorAll('.strength').forEach((el) => {
+      ScrollTrigger.create({ trigger: el, start: 'top 70%', end: 'bottom 30%', toggleClass: 'is-active' });
+    });
   });
 }
 
